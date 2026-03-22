@@ -1,0 +1,40 @@
+name: Terraform Code Check
+
+# This tells GitHub WHEN to run the robot (every time you push code)
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+# This tells GitHub WHAT to do
+jobs:
+  validate-terraform:
+    name: Format and Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download your code onto the GitHub server
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      # Step 2: Install Terraform on the GitHub server
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+
+      # Step 3: Check if the code is formatted cleanly
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      # Step 4: Initialize and Validate the Day 1 code as a test
+      - name: Terraform Init
+        working-directory: ./day1
+        run: terraform init
+
+      - name: Terraform Validate
+        working-directory: ./day1
+        run: terraform validate
+        
+      - name: Terraform Plan
+        working-directory: ./day1
+        run: terraform plan
